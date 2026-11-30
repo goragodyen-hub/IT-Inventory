@@ -417,7 +417,7 @@ function renderInventory(filter = '') {
         const localImg = IMAGE_MAPPING[item['Item ID']];
         
         if (localImg) {
-            imageUrl = `./img/${localImg}?v=3`;
+            imageUrl = `./img/${localImg}?v=4`;
         } else if (item['Image']) {
             imageUrl = `https://www.appsheet.com/template/gettablefileurl?appName=Inventory-43814408&tableName=Items&fileName=${encodeURIComponent(item['Image'])}`;
         }
@@ -616,7 +616,7 @@ function openEditModal(itemId) {
     }
     
     if (localImg) {
-        modalImg.src = `img/${localImg}?v=3`;
+        modalImg.src = `img/${localImg}?v=4`;
     } else if (item['Image']) {
         modalImg.src = `https://www.appsheet.com/template/gettablefileurl?appName=Inventory-43814408&tableName=Items&fileName=${encodeURIComponent(item['Image'])}`;
     } else {
