@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function initApp() {
+    registerServiceWorker();
     setupThemeToggle();
     setupNavigation();
     setupCategoryFilters();
@@ -77,6 +78,16 @@ async function initApp() {
         await refreshData();
         refreshBtn.classList.remove('fa-spin');
     });
+}
+
+function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+                console.warn('Service Worker registration failed:', err);
+            });
+        });
+    }
 }
 
 // Theme Switcher (Dark Emerald Glass / Light Sage)

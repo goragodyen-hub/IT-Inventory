@@ -4,8 +4,8 @@
     "description": "IT Inventory Management System",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#050510",
-    "theme_color": "#050510",
+    "background_color": "#071A12",
+    "theme_color": "#071A12",
     "icons": [
         {
             "src": "favicon.png",
