@@ -11,38 +11,40 @@ const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZ13GLyyUWFgFEg5FH
 let items = [];
 let inventory = [];
 let currentStock = {};
+let activeCategory = 'all';
+let searchQuery = '';
 
 // Unified Image Mapping Configuration
 const IMAGE_MAPPING = {
-    'item-Hdd': 'hdd ssd.png',
-    'item-M.2': 'hdd m2.png',
-    'item-Ram': 'ram.png',
-    'item-Ram NB': 'ram nb.png',
-    'item-Psu': 'psu.png',
-    'item-Keyboard': 'kb.png',
-    'item-Mouse': 'mouse.png',
+    'item-Hdd': 'hdd ssd.jpg',
+    'item-M.2': 'hdd m2.jpg',
+    'item-Ram': 'ram.jpg',
+    'item-Ram NB': 'ram nb.jpg',
+    'item-Psu': 'psu.jpg',
+    'item-Keyboard': 'kb.jpg',
+    'item-Mouse': 'mouse.jpg',
     'item-Mouse chi': 'mouse kid.jpg',
-    'item-KB+Mo': 'kb mouse wired.png',
-    'item-Batt': 'batt.png',
-    'item-Switch': 'hub switch2.png',
-    'item-Wifi': 'wifi dongle.png'
+    'item-KB+Mo': 'kb mouse wired.jpg',
+    'item-Batt': 'batt.jpg',
+    'item-Switch': 'hub switch2.jpg',
+    'item-Wifi': 'wifi dongle.jpg'
 };
 
 // Fuzzy name mapping for the Edit Modal
 const NAME_IMAGE_MAPPING = {
-    'Hdd': 'hdd ssd.png',
-    'SSD': 'hdd ssd.png',
-    'M.2': 'hdd m2.png',
-    'RAM': 'ram.png',
-    'RAM NB': 'ram nb.png',
-    'PSU': 'psu.png',
-    'KB+Mo': 'kb mouse wired.png',
-    'Keyboard': 'kb.png',
-    'Mouse': 'mouse.png',
+    'Hdd': 'hdd ssd.jpg',
+    'SSD': 'hdd ssd.jpg',
+    'M.2': 'hdd m2.jpg',
+    'RAM': 'ram.jpg',
+    'RAM NB': 'ram nb.jpg',
+    'PSU': 'psu.jpg',
+    'KB+Mo': 'kb mouse wired.jpg',
+    'Keyboard': 'kb.jpg',
+    'Mouse': 'mouse.jpg',
     'Mouse chi': 'mouse kid.jpg',
-    'Batt': 'batt.png',
-    'Switch': 'hub switch2.png',
-    'Wifi': 'wifi dongle.png'
+    'Batt': 'batt.jpg',
+    'Switch': 'hub switch2.jpg',
+    'Wifi': 'wifi dongle.jpg'
 };
 
 // UI Elements
@@ -54,7 +56,7 @@ const refreshBtn = document.getElementById('refresh-data');
 const searchInput = document.getElementById('global-search');
 const menuToggle = document.getElementById('menu-toggle');
 const sidebarOverlay = document.getElementById('sidebar-overlay');
-const sidebar = document.querySelector('.sidebar');
+const mobileNav = document.getElementById('mobile-nav');
 
 // Initialization
 document.addEventListener('DOMContentLoaded', () => {
@@ -62,7 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function initApp() {
+    setupThemeToggle();
     setupNavigation();
+    setupCategoryFilters();
     setupSearch();
     setupModalListeners();
     setupMobileMenu();
@@ -73,6 +77,43 @@ async function initApp() {
         await refreshData();
         refreshBtn.classList.remove('fa-spin');
     });
+}
+
+// Theme Switcher (Dark Emerald Glass / Light Sage)
+function setupThemeToggle() {
+    const toggleBtn = document.getElementById('theme-toggle');
+    const toggleLabel = document.getElementById('theme-toggle-label');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    const applyTheme = (theme) => {
+        const isLight = theme === 'sage';
+        document.body.classList.toggle('theme-sage', isLight);
+        document.body.classList.toggle('theme-emerald', !isLight);
+
+        if (toggleBtn) {
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.className = isLight ? 'fas fa-moon' : 'fas fa-sun';
+            }
+        }
+        if (toggleLabel) {
+            toggleLabel.textContent = isLight ? 'Dark Emerald' : 'Light Sage';
+        }
+        if (themeMeta) {
+            themeMeta.setAttribute('content', isLight ? '#F1F6F3' : '#071A12');
+        }
+    };
+
+    const savedTheme = localStorage.getItem('it_inventory_theme_v2') || 'emerald';
+    applyTheme(savedTheme);
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            const nextTheme = document.body.classList.contains('theme-sage') ? 'emerald' : 'sage';
+            localStorage.setItem('it_inventory_theme_v2', nextTheme);
+            applyTheme(nextTheme);
+        });
+    }
 }
 
 // Navigation Logic
@@ -88,11 +129,39 @@ function setupNavigation() {
 function switchPage(pageId) {
     // Update Nav
     navLinks.forEach(l => l.classList.remove('active'));
-    document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+    const activeLink = document.querySelector(`[data-page="${pageId}"]`);
+    if (activeLink) activeLink.classList.add('active');
 
     // Update View
     views.forEach(v => v.classList.add('hidden'));
-    document.getElementById(`${pageId}-view`).classList.remove('hidden');
+    const targetView = document.getElementById(`${pageId}-view`);
+    if (targetView) targetView.classList.remove('hidden');
+
+    // Scroll content to top on view switch
+    const contentEl = document.querySelector('.content');
+    if (contentEl) contentEl.scrollTop = 0;
+}
+
+window.switchPage = switchPage;
+
+function setupCategoryFilters() {
+    const filterButtons = document.querySelectorAll('#category-filters .cat-pill');
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeCategory = btn.getAttribute('data-category') || 'all';
+            renderInventory(searchQuery);
+        });
+    });
+}
+
+function getItemCategory(item) {
+    const text = `${item['Item ID'] || ''} ${item['Name'] || ''} ${item['Description'] || ''}`.toLowerCase();
+    if (text.includes('hdd') || text.includes('ssd') || text.includes('m.2')) return 'storage';
+    if (text.includes('ram') || text.includes('psu') || text.includes('batt')) return 'memory-power';
+    if (text.includes('switch') || text.includes('wifi')) return 'network';
+    return 'peripherals';
 }
 
 // Data Fetching & Parsing
@@ -195,12 +264,18 @@ function renderAll() {
 function renderDashboard() {
     // Stats
     document.getElementById('total-items-count').textContent = items.length;
-    
+    const heroTotalItems = document.getElementById('hero-total-items');
+    if (heroTotalItems) heroTotalItems.textContent = items.length;
+
     const totalStock = Object.values(currentStock).reduce((a, b) => a + b, 0);
     document.getElementById('total-stock-count').textContent = totalStock;
+    const heroTotalStock = document.getElementById('hero-total-stock');
+    if (heroTotalStock) heroTotalStock.textContent = totalStock;
 
     const lowStockItems = Object.values(currentStock).filter(s => s > 0 && s < 5);
     document.getElementById('low-stock-count').textContent = lowStockItems.length;
+    const heroLowStock = document.getElementById('hero-low-stock');
+    if (heroLowStock) heroLowStock.textContent = lowStockItems.length;
 
     // 4. Critical Alerts (Items with 0 or negative stock)
     renderCriticalAlerts();
@@ -307,10 +382,20 @@ function renderBorrowerHistory(name) {
 
 function renderInventory(filter = '') {
     const grid = document.getElementById('inventory-grid');
-    const filteredItems = items.filter(item => 
-        item['Name'].toLowerCase().includes(filter.toLowerCase()) ||
-        item['Description'].toLowerCase().includes(filter.toLowerCase())
-    );
+    const normalizedFilter = filter.toLowerCase();
+    const filteredItems = items.filter(item => {
+        const matchesSearch =
+            (item['Name'] || '').toLowerCase().includes(normalizedFilter) ||
+            (item['Description'] || '').toLowerCase().includes(normalizedFilter) ||
+            (item['Item ID'] || '').toLowerCase().includes(normalizedFilter);
+        const matchesCategory = activeCategory === 'all' || getItemCategory(item) === activeCategory;
+        return matchesSearch && matchesCategory;
+    });
+
+    if (filteredItems.length === 0) {
+        grid.innerHTML = '<div class="empty-catalog glass"><p>No matching gear found in this category.</p></div>';
+        return;
+    }
 
     grid.innerHTML = filteredItems.map(item => {
         const stock = currentStock[item['Item ID']] || 0;
@@ -321,7 +406,7 @@ function renderInventory(filter = '') {
         const localImg = IMAGE_MAPPING[item['Item ID']];
         
         if (localImg) {
-            imageUrl = `./img/${localImg}`;
+            imageUrl = `./img/${localImg}?v=3`;
         } else if (item['Image']) {
             imageUrl = `https://www.appsheet.com/template/gettablefileurl?appName=Inventory-43814408&tableName=Items&fileName=${encodeURIComponent(item['Image'])}`;
         }
@@ -373,38 +458,40 @@ function showLoading(show) {
 
 function setupSearch() {
     searchInput.addEventListener('input', (e) => {
-        const val = e.target.value;
-        // Search across inventory grid
-        renderInventory(val);
+        searchQuery = e.target.value;
+        const inventoryView = document.getElementById('inventory-view');
+        if (searchQuery.trim() && inventoryView && inventoryView.classList.contains('hidden')) {
+            switchPage('inventory');
+        }
+        renderInventory(searchQuery);
     });
 }
 
 function setupMobileMenu() {
-    if (!menuToggle || !sidebarOverlay || !sidebar) return;
+    if (!menuToggle || !sidebarOverlay || !mobileNav) return;
 
     const menuIcon = menuToggle.querySelector('i');
 
+    const closeMenu = () => {
+        mobileNav.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        if (menuIcon) menuIcon.className = 'fas fa-bars';
+    };
+
     menuToggle.addEventListener('click', () => {
-        sidebar.classList.toggle('active');
+        mobileNav.classList.toggle('active');
         sidebarOverlay.classList.toggle('active');
         if (menuIcon) {
-            menuIcon.className = sidebar.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+            menuIcon.className = mobileNav.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
         }
     });
 
-    sidebarOverlay.addEventListener('click', () => {
-        sidebar.classList.remove('active');
-        sidebarOverlay.classList.remove('active');
-        if (menuIcon) menuIcon.className = 'fas fa-bars';
-    });
+    sidebarOverlay.addEventListener('click', closeMenu);
 
-    // Close sidebar when clicking nav link on mobile
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
-            if (window.innerWidth <= 768) {
-                sidebar.classList.remove('active');
-                sidebarOverlay.classList.remove('active');
-                if (menuIcon) menuIcon.className = 'fas fa-bars';
+            if (window.innerWidth <= 900) {
+                closeMenu();
             }
         });
     });
@@ -518,7 +605,7 @@ function openEditModal(itemId) {
     }
     
     if (localImg) {
-        modalImg.src = `img/${localImg}`;
+        modalImg.src = `img/${localImg}?v=3`;
     } else if (item['Image']) {
         modalImg.src = `https://www.appsheet.com/template/gettablefileurl?appName=Inventory-43814408&tableName=Items&fileName=${encodeURIComponent(item['Image'])}`;
     } else {

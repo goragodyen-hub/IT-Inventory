@@ -4,66 +4,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockSupport | Inventory Management</title>
+    <title>StockSupport | IT Gear Store & Inventory</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="favicon.png">
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#050510">
+    <meta name="theme-color" content="#071A12">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
-<body class="dark-theme">
-    <button class="menu-toggle" id="menu-toggle">
-        <i class="fas fa-bars"></i>
-    </button>
+<body class="theme-emerald">
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
-    <div class="app-container">
-        <!-- Sidebar Navigation -->
-        <nav class="sidebar">
-            <div class="logo">
-                <i class="fas fa-cubes"></i>
-                <span>IT-Inventory</span>
-            </div>
-            <ul class="nav-links">
-                <li class="active" data-page="dashboard"><i class="fas fa-chart-line"></i> Dashboard</li>
-                <li data-page="inventory"><i class="fas fa-boxes-stacked"></i> Inventory</li>
-                <li data-page="transactions"><i class="fas fa-history"></i> History</li>
-            </ul>
-            <div class="sidebar-footer">
-                <div class="status-indicator">
-                    <span class="dot"></span> Online
-                </div>
-            </div>
-        </nav>
 
-        <!-- Main Content -->
-        <main class="content">
-            <header class="top-bar">
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="global-search" placeholder="Search items, categories...">
+    <div class="app-shell">
+        <!-- E-Commerce Top Navigation Bar -->
+        <header class="top-navbar">
+            <div class="nav-inner">
+                <div class="nav-left">
+                    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="logo" onclick="switchPage('inventory')">
+                        <div class="logo-badge"><i class="fas fa-cubes"></i></div>
+                        <div class="logo-text">
+                            <span>IT-INVENTORY</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="user-profile">
-                    <div class="refresh-btn" id="refresh-data">
+
+                <nav class="nav-center" id="mobile-nav">
+                    <ul class="nav-links">
+                        <li class="active" data-page="inventory"><i class="fas fa-store"></i> Catalog</li>
+                        <li data-page="dashboard"><i class="fas fa-chart-line"></i> Dashboard</li>
+                        <li data-page="transactions"><i class="fas fa-history"></i> History</li>
+                    </ul>
+                </nav>
+
+                <div class="nav-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="global-search" placeholder="Search gear, parts...">
+                    </div>
+                    <button type="button" class="theme-toggle-btn" id="theme-toggle" title="Switch Theme">
+                        <i class="fas fa-sun"></i>
+                        <span id="theme-toggle-label">Light Sage</span>
+                    </button>
+                    <button type="button" class="refresh-btn" id="refresh-data" title="Sync Google Sheets">
                         <i class="fas fa-sync-alt"></i>
-                    </div>
-                    <div class="user-meta">
-                        <span class="user-name">Administrator</span>
-                        <img src="https://ui-avatars.com/api/?name=Admin&background=0D8ABC&color=fff" alt="User">
+                    </button>
+                    <div class="user-meta" title="Administrator">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=E8632B&color=FAF3E8" alt="User">
                     </div>
                 </div>
-            </header>
+            </div>
+        </header>
 
-            <div id="page-content" class="page-transition">
-                <!-- Dashboard Content (Default) -->
-                <div id="dashboard-view" class="view">
-                    <h1 class="page-title">Dashboard Overview</h1>
+        <!-- Main Storefront Content -->
+        <main class="content">
+            <div id="page-content" class="page-container page-transition">
+
+                <!-- Storefront / Catalog View (Default) -->
+                <div id="inventory-view" class="view">
+                    <!-- Dark Emerald Glass Hero Banner -->
+                    <section class="store-hero">
+                        <div class="hero-content">
+                            <span class="hero-eyebrow">StockSupport Hardware</span>
+                            <h1 class="hero-title">Precision IT Gear, Always in Stock.</h1>
+                            <p class="hero-subtitle">Explore studio-cataloged hardware, monitor live stock synced with Google Sheets, and log withdrawals or restocks effortlessly.</p>
+                            <div class="hero-actions">
+                                <a href="#inventory-grid" class="btn-pill-orange">Explore Gear <i class="fas fa-arrow-right"></i></a>
+                                <button type="button" class="btn-pill-cream" onclick="openLowStockModal()">
+                                    Low Stock (<span id="hero-low-stock">--</span>)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="hero-stats-strip">
+                            <div class="hero-stat-pill">
+                                <span class="pill-icon sky"><i class="fas fa-tags"></i></span>
+                                <div>
+                                    <strong id="hero-total-items">--</strong>
+                                    <small>Gear Types</small>
+                                </div>
+                            </div>
+                            <div class="hero-stat-pill">
+                                <span class="pill-icon mustard"><i class="fas fa-warehouse"></i></span>
+                                <div>
+                                    <strong id="hero-total-stock">--</strong>
+                                    <small>Units Ready</small>
+                                </div>
+                            </div>
+                            <div class="hero-stat-pill clickable-card" onclick="switchPage('dashboard')">
+                                <span class="pill-icon orange"><i class="fas fa-chart-pie"></i></span>
+                                <div>
+                                    <strong>Analytics</strong>
+                                    <small>Open Dashboard →</small>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Category Filter Strip -->
+                    <div class="catalog-toolbar">
+                        <h2 class="section-heading">Shop by Category</h2>
+                        <div class="category-pills" id="category-filters">
+                            <button type="button" class="cat-pill active" data-category="all">All Gear</button>
+                            <button type="button" class="cat-pill" data-category="storage">Storage</button>
+                            <button type="button" class="cat-pill" data-category="memory-power">Memory &amp; Power</button>
+                            <button type="button" class="cat-pill" data-category="peripherals">Peripherals</button>
+                            <button type="button" class="cat-pill" data-category="network">Network</button>
+                        </div>
+                    </div>
+
+                    <div id="inventory-grid" class="inventory-grid">
+                        <!-- Dynamic items -->
+                    </div>
+                </div>
+
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="view hidden">
+                    <div class="view-header">
+                        <h1 class="page-title">Dashboard Overview</h1>
+                        <button type="button" class="btn-pill-orange" onclick="switchPage('inventory')">
+                            Back to Catalog <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
                     <div class="stats-grid">
                         <div class="stat-card glass">
                             <div class="stat-info">
@@ -106,26 +175,20 @@
                         <div class="section glass recent-activity">
                             <h2>Recent Activity</h2>
                             <ul id="recent-activity-list" class="activity-list">
-                                <!-- Dynamic items -->
                                 <li class="loading">Fetching records...</li>
                             </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- Inventory View (Hidden by default) -->
-                <div id="inventory-view" class="view hidden">
-                    <div class="header-actions">
-                        <h1 class="page-title">Hardware Inventory</h1>
-                    </div>
-                    <div id="inventory-grid" class="inventory-grid">
-                        <!-- Dynamic items -->
-                    </div>
-                </div>
-
-                <!-- History View (Hidden by default) -->
+                <!-- History View -->
                 <div id="transactions-view" class="view hidden">
-                    <h1 class="page-title">Transaction History</h1>
+                    <div class="view-header">
+                        <h1 class="page-title">Transaction History</h1>
+                        <button type="button" class="btn-pill-orange" onclick="switchPage('inventory')">
+                            Back to Catalog <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
                     <div class="table-container glass">
                         <table id="history-table">
                             <thead>
@@ -143,7 +206,26 @@
                         </table>
                     </div>
                 </div>
+
             </div>
+
+            <!-- Storefront Footer -->
+            <footer class="store-footer">
+                <div class="footer-inner">
+                    <div class="footer-brand">
+                        <strong>IT-Inventory</strong>
+                        <span>Equip. Track. Restock.</span>
+                    </div>
+                    <div class="footer-links">
+                        <button type="button" onclick="switchPage('inventory')">Catalog</button>
+                        <button type="button" onclick="switchPage('dashboard')">Dashboard</button>
+                        <button type="button" onclick="switchPage('transactions')">History</button>
+                    </div>
+                    <div class="status-indicator">
+                        <span class="dot"></span> Google Sheets Synced
+                    </div>
+                </div>
+            </footer>
         </main>
     </div>
 
