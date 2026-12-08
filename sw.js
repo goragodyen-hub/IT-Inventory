@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stocksupport-pwa-v2';
+const CACHE_NAME = 'stocksupport-pwa-v3';
 const APP_SHELL_ASSETS = [
     './',
     './index.html',
@@ -6,6 +6,7 @@ const APP_SHELL_ASSETS = [
     './main.js',
     './manifest.json',
     './favicon.png',
+    './img/icon-192.png',
     './img/batt.jpg',
     './img/hdd m2.jpg',
     './img/hdd ssd.jpg',
